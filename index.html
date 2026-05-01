@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FarmOps — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Design tokens — from design-guidelines.pdf
+   ============================================================ */
+:root {
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-light: #DBEAFE;
+
+  --cta: #22C55E;
+  --cta-hover: #16A34A;
+  --cta-light: #DCFCE7;
+
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --border: #E5E7EB;
+
+  --text: #111827;
+  --text-secondary: #6B7280;
+  --text-disabled: #9CA3AF;
+
+  --warning: #F59E0B;
+  --warning-light: #FEF3C7;
+  --error: #EF4444;
+  --error-light: #FEE2E2;
+
+  /* Spacing scale (8px system) */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-xxl: 48px;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --shadow-md: 0 4px 12px rgba(17, 24, 39, 0.06);
+  --shadow-lg: 0 12px 32px rgba(17, 24, 39, 0.10);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+
+h1 { font-size: 32px; font-weight: 600; line-height: 1.3; }
+h2 { font-size: 24px; font-weight: 600; line-height: 1.3; }
+h3 { font-size: 20px; font-weight: 600; line-height: 1.4; }
+.body-large { font-size: 16px; }
+.caption { font-size: 12px; color: var(--text-secondary); }
+
+/* ============================================================
+   Mode switcher (top bar) — for prototype only, not in real product
+   ============================================================ */
+.mode-switch {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1000;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px;
+  display: flex;
+  gap: 4px;
+  box-shadow: var(--shadow-md);
+}
+.mode-switch button {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: all 150ms ease-out;
+}
+.mode-switch button.active {
+  background: var(--text);
+  color: white;
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 150ms ease-out;
+  min-height: 36px;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--cta);
+  color: white;
+}
+.btn-primary:hover { background: var(--cta-hover); }
+.btn-secondary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.btn-secondary:hover { background: var(--bg); border-color: #d1d5db; }
+.btn-text {
+  color: var(--primary);
+  padding: 8px 12px;
+}
+.btn-text:hover { background: var(--primary-light); }
+.btn-blue {
+  background: var(--primary);
+  color: white;
+}
+.btn-blue:hover { background: var(--primary-hover); }
+.btn-danger {
+  background: white;
+  border: 1px solid var(--border);
+  color: var(--error);
+}
+.btn-danger:hover { background: var(--error-light); border-color: var(--error); }
+.btn:disabled, .btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+.btn-large { padding: 12px 24px; min-height: 48px; font-size: 15px; }
+.btn-block { width: 100%; }
+
+/* ============================================================
+   Inputs
+   ============================================================ */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+.input, .select, .textarea {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 14px;
+  width: 100%;
+  transition: border-color 150ms ease-out;
+}
+.input:focus, .select:focus, .textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-light);
+}
+.textarea { resize: vertical; min-height: 80px; }
+.field-hint { font-size: 12px; color: var(--text-secondary); }
+
+/* ============================================================
+   Cards
+   ============================================================ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+}
+.card-tight { padding: var(--space-md); }
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-md);
+}
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ============================================================
+   Pills / badges
+   ============================================================ */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--bg);
+  color: var(--text-secondary);
+}
+.pill-blue { background: var(--primary-light); color: var(--primary-hover); }
+.pill-green { background: var(--cta-light); color: var(--cta-hover); }
+.pill-amber { background: var(--warning-light); color: #92400E; }
+.pill-red { background: var(--error-light); color: #991B1B; }
+.pill-grey { background: #F3F4F6; color: var(--text-secondary); }
+.pill .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor;
+}
+
+/* ============================================================
+   Admin app shell
+   ============================================================ */
+.admin-app {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: var(--space-lg) var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  margin-bottom: var(--space-md);
+}
+.sidebar-brand .logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--primary), var(--cta));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+}
+.sidebar-brand .name {
+  font-size: 16px;
+  font-weight: 600;
+}
+.nav-section-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  font-weight: 600;
+  padding: 0 8px;
+  margin-top: 8px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: all 150ms ease-out;
+  cursor: pointer;
+  position: relative;
+}
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active {
+  background: var(--primary-light);
+  color: var(--primary-hover);
+}
+.nav-item .nav-icon {
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-badge {
+  margin-left: auto;
+  background: var(--cta);
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.sidebar-footer {
+  margin-top: auto;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.avatar-lg { width: 40px; height: 40px; font-size: 14px; }
+.user-meta { line-height: 1.2; }
+.user-meta .name { font-weight: 500; font-size: 13px; }
+.user-meta .role { font-size: 12px; color: var(--text-secondary); }
+
+/* Main content */
+.main {
+  padding: var(--space-xl);
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+}
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: var(--space-xl);
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+.page-header h1 { font-size: 28px; font-weight: 600; }
+.page-header .subtitle { color: var(--text-secondary); margin-top: 4px; font-size: 14px; }
+.page-actions { display: flex; gap: 8px; }
+
+/* Section group */
+.stack { display: flex; flex-direction: column; gap: var(--space-lg); }
+.row { display: flex; gap: var(--space-md); align-items: center; }
+.row-tight { display: flex; gap: var(--space-sm); align-items: center; }
+
+/* Stat cards */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-md);
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.stat-card .stat-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.stat-card .stat-value {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text);
+}
+.stat-card .stat-trend {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+.stat-trend.up { color: var(--cta-hover); }
+.stat-trend.down { color: var(--error); }
+
+/* Two-col layout */
+.two-col {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-md);
+}
+
+/* ============================================================
+   Tables
+   ============================================================ */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.table-toolbar {
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.tabs { display: flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: var(--radius-md); }
+.tab {
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 150ms ease-out;
+}
+.tab.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+}
+table.data thead th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+table.data tbody td {
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+table.data tbody tr:last-child td { border-bottom: none; }
+table.data tbody tr { transition: background 100ms ease-out; cursor: pointer; }
+table.data tbody tr:hover { background: var(--bg); }
+table.data .row-strong { font-weight: 500; }
+
+.empty {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.empty .empty-icon { font-size: 32px; margin-bottom: 8px; opacity: 0.5; }
+
+/* ============================================================
+   Modal
+   ============================================================ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 500;
+  animation: fade-in 150ms ease-out;
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.modal {
+  background: white;
+  border-radius: var(--radius-lg);
+  width: min(640px, 92vw);
+  max-height: 90vh;
+  overflow: auto;
+  box-shadow: var(--shadow-lg);
+  animation: pop-in 200ms ease-out;
+}
+.modal-lg { width: min(820px, 94vw); }
+@keyframes pop-in {
+  from { transform: translateY(8px) scale(0.98); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+.modal-header {
+  padding: var(--space-lg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modal-header h2 { font-size: 20px; font-weight: 600; }
+.modal-body { padding: var(--space-lg); }
+.modal-footer {
+  padding: var(--space-md) var(--space-lg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  background: var(--bg);
+}
+.icon-btn {
+  width: 32px; height: 32px;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.icon-btn:hover { background: var(--bg); color: var(--text); }
+
+/* Detail panel (overlay sheet) */
+.detail-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(560px, 92vw);
+  background: white;
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  animation: slide-in 200ms ease-out;
+}
+@keyframes slide-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+.detail-header {
+  padding: var(--space-lg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.detail-body {
+  padding: var(--space-lg);
+  overflow: auto;
+  flex: 1;
+}
+.detail-footer {
+  padding: var(--space-md) var(--space-lg);
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* form layout */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+}
+.form-grid .full { grid-column: 1 / -1; }
+
+/* item row in create-delivery */
+.item-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 32px;
+  gap: 8px;
+  align-items: center;
+}
+.item-row + .item-row { margin-top: 8px; }
+
+/* Approval row */
+.approval-row {
+  padding: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  background: white;
+}
+.approval-row + .approval-row { margin-top: 8px; }
+.approval-meta { line-height: 1.4; }
+.approval-meta .title { font-weight: 500; }
+.approval-meta .sub { color: var(--text-secondary); font-size: 12px; }
+
+/* timeline / status steps */
+.timeline { display: flex; flex-direction: column; gap: 14px; padding: 8px 0; }
+.timeline .step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.timeline .step-dot {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: white;
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.timeline .step.done .step-dot {
+  background: var(--cta);
+  border-color: var(--cta);
+  color: white;
+}
+.timeline .step.active .step-dot {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.timeline .step .step-label { font-weight: 500; font-size: 14px; }
+.timeline .step .step-meta { font-size: 12px; color: var(--text-secondary); }
+
+/* key-value rows in detail */
+.kv {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 6px var(--space-md);
+  font-size: 14px;
+}
+.kv dt { color: var(--text-secondary); }
+.kv dd { color: var(--text); }
+
+/* item list inside delivery detail */
+.item-list { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.item-list .li {
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.item-list .li:last-child { border-bottom: none; }
+.item-list .li .name { font-weight: 500; }
+.item-list .li .meta { color: var(--text-secondary); }
+
+/* Toasts */
+.toast-host {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 700;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+.toast {
+  background: #1F2937;
+  color: white;
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+  animation: pop-in 200ms ease-out;
+  max-width: 480px;
+}
+.toast.success { background: var(--cta-hover); }
+.toast.warning { background: var(--warning); }
+.toast .toast-action {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-left: 8px;
+  cursor: pointer;
+}
+.toast .toast-action:hover { background: rgba(255,255,255,0.25); }
+
+/* search */
+.search {
+  position: relative;
+  flex: 1;
+  max-width: 320px;
+}
+.search input {
+  padding-left: 36px;
+  background: var(--bg);
+  border-color: transparent;
+}
+.search input:focus { background: white; }
+.search svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+}
+
+/* ============================================================
+   Driver app — phone frame
+   ============================================================ */
+.driver-stage {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #DBEAFE 0%, #DCFCE7 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  flex-direction: column;
+  gap: 20px;
+}
+.phone-frame {
+  width: 380px;
+  max-width: 100%;
+  height: 760px;
+  background: #111827;
+  border-radius: 44px;
+  padding: 12px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+  position: relative;
+}
+.phone-screen {
+  width: 100%;
+  height: 100%;
+  background: white;
+  border-radius: 32px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.phone-status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 24px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.phone-status-bar .icons { display: flex; gap: 5px; align-items: center; }
+.driver-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.driver-content.center { justify-content: center; align-items: center; text-align: center; padding: 32px; }
+.driver-header {
+  padding: 8px 16px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+.driver-header .title { font-size: 18px; font-weight: 600; }
+.driver-stage-hint {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* delivery card in driver queue */
+.driver-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 150ms ease-out;
+}
+.driver-card:hover { box-shadow: var(--shadow-sm); border-color: #d1d5db; }
+.driver-card .top { display: flex; justify-content: space-between; align-items: center; }
+.driver-card .customer { font-weight: 600; font-size: 15px; }
+.driver-card .addr { font-size: 12px; color: var(--text-secondary); }
+.driver-card .meta-row {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* checklist on driver detail */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.check-item {
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 150ms ease-out;
+}
+.check-item.checked {
+  background: var(--cta-light);
+  border-color: var(--cta);
+}
+.check-item .left { display: flex; gap: 12px; align-items: center; }
+.checkbox-circle {
+  width: 24px; height: 24px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+}
+.check-item.checked .checkbox-circle {
+  background: var(--cta);
+  border-color: var(--cta);
+  color: white;
+}
+.qty-stepper { display: flex; align-items: center; gap: 6px; }
+.qty-stepper button {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--bg);
+  font-weight: 600;
+  color: var(--text);
+}
+.qty-stepper button:hover { background: var(--border); }
+.qty-stepper .qty-value {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* photo cell */
+.photo-cell {
+  border: 2px dashed var(--border);
+  background: var(--bg);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 150ms ease-out;
+}
+.photo-cell:hover { border-color: var(--primary); background: var(--primary-light); }
+.photo-cell.has-photo {
+  background: linear-gradient(135deg, #FECACA, #FDE68A, #BBF7D0);
+  border-style: solid;
+  border-color: var(--cta);
+  color: var(--cta-hover);
+  font-weight: 500;
+}
+
+/* sticky footer in driver */
+.driver-footer {
+  padding: 12px 16px 20px;
+  background: white;
+  border-top: 1px solid var(--border);
+}
+
+/* Login pages */
+.login-stage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  padding: 24px;
+}
+.login-card {
+  background: white;
+  padding: 40px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.login-brand .logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--cta));
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+/* Hide / show */
+.hidden { display: none !important; }
+
+/* Approval step list */
+.step-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* Filter bar */
+.filter-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+/* Select-row in pending approval (workflow) */
+.workflow-section + .workflow-section { margin-top: var(--space-lg); }
+.section-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-sm);
+}
+.section-title-row h3 { font-size: 16px; }
+
+/* Workflow card */
+.flow-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: white;
+  border: 1px solid var(--border);
+  align-items: center;
+}
+.flow-card + .flow-card { margin-top: 8px; }
+.flow-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--primary-light);
+  color: var(--primary-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.flow-icon.invoice { background: var(--cta-light); color: var(--cta-hover); }
+.flow-icon.inventory { background: var(--warning-light); color: #92400E; }
+.flow-text .title { font-weight: 500; }
+.flow-text .sub { font-size: 12px; color: var(--text-secondary); }
+.flow-actions { display: flex; gap: 6px; }
+
+/* permissions table */
+.permission-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+/* Settings layout */
+.settings-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-lg);
+}
+.settings-tab {
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  margin-bottom: -1px;
+}
+.settings-tab.active { color: var(--primary); border-color: var(--primary); }
+
+/* Welcome banner inside dashboard */
+.welcome-banner {
+  background: linear-gradient(135deg, #EFF6FF 0%, #ECFDF5 100%);
+  border: 1px solid #DBEAFE;
+  border-radius: var(--radius-lg);
+  padding: 18px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.welcome-banner .text { font-size: 14px; }
+.welcome-banner .text strong { font-weight: 600; }
+
+/* small icon helper */
+.icon-circle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* responsive: collapse stat grid */
+@media (max-width: 900px) {
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .two-col { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .admin-app { grid-template-columns: 1fr; }
+  .sidebar { position: relative; height: auto; flex-direction: row; flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<!-- Mode switcher (prototype only) -->
+<div class="mode-switch" id="modeSwitch">
+  <button data-mode="admin" class="active">Admin web</button>
+  <button data-mode="driver">Driver mobile</button>
+</div>
+
+<!-- ===================== ADMIN APP ===================== -->
+<div id="adminApp" class="admin-app">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo">FO</div>
+      <div class="name">FarmOps</div>
+    </div>
+
+    <div class="nav-section-title">Operate</div>
+    <div class="nav-item" data-route="dashboard">
+      <span class="nav-icon">⌂</span><span>Dashboard</span>
+    </div>
+    <div class="nav-item" data-route="deliveries">
+      <span class="nav-icon">▤</span><span>Deliveries</span>
+    </div>
+    <div class="nav-item" data-route="workflow">
+      <span class="nav-icon">⚡</span><span>Workflow</span>
+      <span class="nav-badge" id="workflowBadge">0</span>
+    </div>
+
+    <div class="nav-section-title">Manage</div>
+    <div class="nav-item" data-route="customers">
+      <span class="nav-icon">◉</span><span>Customers</span>
+    </div>
+    <div class="nav-item" data-route="invoices">
+      <span class="nav-icon">$</span><span>Invoices</span>
+    </div>
+    <div class="nav-item" data-route="inventory">
+      <span class="nav-icon">▦</span><span>Inventory</span>
+    </div>
+    <div class="nav-item" data-route="settings">
+      <span class="nav-icon">⚙</span><span>Settings</span>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="avatar">AS</div>
+      <div class="user-meta">
+        <div class="name">Andrew S.</div>
+        <div class="role">Admin</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="screenContainer" class="stack"></div>
+  </main>
+</div>
+
+<!-- ===================== DRIVER APP ===================== -->
+<div id="driverApp" class="driver-stage hidden">
+  <div class="driver-stage-hint">Driver mobile app preview · tap any delivery to start</div>
+  <div class="phone-frame">
+    <div class="phone-screen">
+      <div class="phone-status-bar">
+        <span id="phoneTime">7:14</span>
+        <span class="icons">●●● ▮▮▮ ▰</span>
+      </div>
+      <div id="driverScreen" style="flex:1; display: flex; flex-direction: column; min-height:0;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal host -->
+<div id="modalHost"></div>
+<!-- Toast host -->
+<div id="toastHost" class="toast-host"></div>
+
+<script>
+/* ============================================================
+   Mock data
+   ============================================================ */
+const data = {
+  customers: [
+    { id: 'c1', name: 'Bramble & Vine Bistro',     contactName: 'Maya Patel',    phone: '(415) 555-0182', email: 'maya@brambleandvine.com', address: '482 Hawthorne Ave, San Francisco, CA' },
+    { id: 'c2', name: 'Three Hills Coffee',        contactName: 'Jordan Lee',    phone: '(510) 555-0140', email: 'orders@threehills.co',     address: '1820 Shattuck Ave, Berkeley, CA' },
+    { id: 'c3', name: 'Coastal Co-op',             contactName: 'Sam Rivera',    phone: '(415) 555-0177', email: 'sam@coastalcoop.org',      address: '99 Pier 39, San Francisco, CA' },
+    { id: 'c4', name: 'Sunday Supply Co.',         contactName: 'Avery Kim',     phone: '(650) 555-0166', email: 'avery@sundaysupply.co',    address: '317 Burlingame Ave, Burlingame, CA' },
+    { id: 'c5', name: 'The Plum Pantry',           contactName: 'Chris Doyle',   phone: '(408) 555-0119', email: 'chris@plumpantry.com',     address: '76 S. Murphy Ave, Sunnyvale, CA' },
+    { id: 'c6', name: 'Northgate Public Market',   contactName: 'Robin Vasquez', phone: '(925) 555-0102', email: 'robin@northgate.market',   address: '4400 Northgate Blvd, Oakland, CA' },
+  ],
+  items: [
+    { id: 'i1',  name: 'Heirloom tomatoes',     unit: 'lb',   price: 4.25,  sku: 'VEG-TOM-HRL' },
+    { id: 'i2',  name: 'Baby arugula',           unit: 'lb',   price: 6.50,  sku: 'GRN-ARG-BBY' },
+    { id: 'i3',  name: 'Rainbow carrots',        unit: 'lb',   price: 3.75,  sku: 'VEG-CAR-RNB' },
+    { id: 'i4',  name: 'Yukon gold potatoes',    unit: 'lb',   price: 1.95,  sku: 'VEG-POT-YKN' },
+    { id: 'i5',  name: 'Sweet corn',             unit: 'ear',  price: 0.95,  sku: 'VEG-COR-SWT' },
+    { id: 'i6',  name: 'Strawberries',           unit: 'pint', price: 5.25,  sku: 'BRY-STR-FRH' },
+    { id: 'i7',  name: 'Blueberries',            unit: 'pint', price: 6.00,  sku: 'BRY-BLU-FRH' },
+    { id: 'i8',  name: 'Farm eggs',              unit: 'dozen',price: 8.50,  sku: 'EGG-CHK-DOZ' },
+    { id: 'i9',  name: 'Goat cheese',            unit: 'lb',   price: 14.00, sku: 'CHS-GOT-FRM' },
+    { id: 'i10', name: 'Sourdough loaves',       unit: 'loaf', price: 7.50,  sku: 'BRD-SDG-LRG' },
+  ],
+  drivers: [
+    { id: 'd1', name: 'Casey Morgan',  email: 'casey@farmops.app',  role: 'Driver', initials: 'CM' },
+    { id: 'd2', name: 'Devon Park',    email: 'devon@farmops.app',  role: 'Driver', initials: 'DP' },
+    { id: 'd3', name: 'Riley Chen',    email: 'riley@farmops.app',  role: 'Driver', initials: 'RC' },
+  ],
+  admins: [
+    { id: 'a1', name: 'Andrew S.',     email: 'andrew@farmops.app', role: 'Admin',  initials: 'AS' },
+    { id: 'a2', name: 'Mira Singh',    email: 'mira@farmops.app',   role: 'Admin',  initials: 'MS' },
+  ],
+  // Status: scheduled, in_transit, completed
+  deliveries: [
+    {
+      id: 'D-1041', customerId: 'c1', driverId: 'd1', date: '2026-05-01',
+      status: 'in_transit', discount: 0,
+      items: [
+        { itemId: 'i1', qty: 12 },
+        { itemId: 'i2', qty: 4 },
+        { itemId: 'i6', qty: 8 },
+      ],
+      notes: 'Side door delivery before 10am.',
+    },
+    {
+      id: 'D-1042', customerId: 'c2', driverId: 'd2', date: '2026-05-01',
+      status: 'scheduled', discount: 0,
+      items: [
+        { itemId: 'i8', qty: 6 },
+        { itemId: 'i10', qty: 4 },
+      ],
+      notes: '',
+    },
+    {
+      id: 'D-1043', customerId: 'c3', driverId: 'd1', date: '2026-05-02',
+      status: 'scheduled', discount: 25,
+      items: [
+        { itemId: 'i3', qty: 20 },
+        { itemId: 'i4', qty: 30 },
+        { itemId: 'i5', qty: 36 },
+      ],
+      notes: 'Loading dock B.',
+    },
+    {
+      id: 'D-1044', customerId: 'c4', driverId: 'd3', date: '2026-05-02',
+      status: 'scheduled', discount: 0,
+      items: [
+        { itemId: 'i7', qty: 10 },
+        { itemId: 'i9', qty: 3 },
+      ],
+      notes: '',
+    },
+    {
+      id: 'D-1040', customerId: 'c5', driverId: 'd2', date: '2026-04-30',
+      status: 'completed', discount: 15, completedAt: '2026-04-30T11:24:00',
+      items: [
+        { itemId: 'i1', qty: 8 },
+        { itemId: 'i6', qty: 12 },
+        { itemId: 'i8', qty: 4 },
+      ],
+      notes: 'Customer requested ripe tomatoes.',
+      invoice: { status: 'approved', id: 'INV-2049' },
+      inventory: { status: 'approved' },
+    },
+    {
+      id: 'D-1039', customerId: 'c6', driverId: 'd3', date: '2026-04-29',
+      status: 'completed', discount: 0, completedAt: '2026-04-29T09:08:00',
+      items: [
+        { itemId: 'i2', qty: 14 },
+        { itemId: 'i3', qty: 22 },
+      ],
+      notes: '',
+      invoice: { status: 'pending', id: 'INV-2048-DRAFT' },
+      inventory: { status: 'pending' },
+    },
+    {
+      id: 'D-1038', customerId: 'c1', driverId: 'd1', date: '2026-04-28',
+      status: 'completed', discount: 0, completedAt: '2026-04-28T10:55:00',
+      items: [
+        { itemId: 'i10', qty: 6 },
+        { itemId: 'i9', qty: 2 },
+      ],
+      notes: '',
+      invoice: { status: 'pending', id: 'INV-2047-DRAFT' },
+      inventory: { status: 'approved' },
+    },
+  ],
+  // Currently signed-in driver in driver app
+  currentDriverId: 'd1',
+};
+
+/* ============================================================
+   App state
+   ============================================================ */
+const state = {
+  mode: 'admin',
+  route: 'dashboard',
+  selectedDeliveryId: null,
+  driverScreen: 'login',         // login | queue | detail | success
+  driverDeliveryId: null,
+  driverChecklist: { items: {}, photo: false, notes: '' },
+};
+
+/* ============================================================
+   Helpers
+   ============================================================ */
+const $ = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+const fmt = {
+  money: n => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' }),
+  date: s => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }),
+  shortDate: s => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric' }),
+  weekday: s => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { weekday:'short' }),
+  time: ts => new Date(ts).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' }),
+};
+
+function getCustomer(id) { return data.customers.find(c => c.id === id); }
+function getItem(id)     { return data.items.find(i => i.id === id); }
+function getDriver(id)   { return data.drivers.find(d => d.id === id); }
+function deliverySubtotal(d) {
+  return d.items.reduce((sum, li) => sum + (getItem(li.itemId).price * li.qty), 0);
+}
+function deliveryTotal(d) {
+  return Math.max(0, deliverySubtotal(d) - (d.discount || 0));
+}
+function pendingInvoices()   { return data.deliveries.filter(d => d.status === 'completed' && d.invoice && d.invoice.status === 'pending'); }
+function pendingInventory()  { return data.deliveries.filter(d => d.status === 'completed' && d.inventory && d.inventory.status === 'pending'); }
+function pendingApprovals()  { return pendingInvoices().length + pendingInventory().length; }
+
+function statusPill(status) {
+  if (status === 'completed') return `<span class="pill pill-green"><span class="dot"></span>Completed</span>`;
+  if (status === 'in_transit') return `<span class="pill pill-blue"><span class="dot"></span>In transit</span>`;
+  if (status === 'scheduled') return `<span class="pill pill-grey"><span class="dot"></span>Scheduled</span>`;
+  if (status === 'pending') return `<span class="pill pill-amber"><span class="dot"></span>Pending approval</span>`;
+  if (status === 'approved') return `<span class="pill pill-green"><span class="dot"></span>Approved</span>`;
+  return `<span class="pill pill-grey">${status}</span>`;
+}
+
+/* ============================================================
+   Toasts
+   ============================================================ */
+function toast(msg, opts = {}) {
+  const host = $('#toastHost');
+  const el = document.createElement('div');
+  el.className = `toast ${opts.kind || ''}`;
+  el.innerHTML = `<span>${msg}</span>` + (opts.action ? `<span class="toast-action">${opts.action.label}</span>` : '');
+  host.appendChild(el);
+  if (opts.action) {
+    el.querySelector('.toast-action').addEventListener('click', () => {
+      opts.action.onClick();
+      el.remove();
+    });
+  }
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 200ms'; }, opts.duration || 4500);
+  setTimeout(() => el.remove(), (opts.duration || 4500) + 250);
+}
+
+/* ============================================================
+   Modal
+   ============================================================ */
+function openModal(html, opts = {}) {
+  const host = $('#modalHost');
+  host.innerHTML = `
+    <div class="modal-backdrop" id="modalBackdrop">
+      <div class="modal ${opts.large ? 'modal-lg' : ''}">${html}</div>
+    </div>`;
+  $('#modalBackdrop').addEventListener('click', e => {
+    if (e.target.id === 'modalBackdrop') closeModal();
+  });
+}
+function closeModal() { $('#modalHost').innerHTML = ''; }
+
+function openPanel(html) {
+  const host = $('#modalHost');
+  host.innerHTML = `
+    <div class="modal-backdrop" id="modalBackdrop" style="background: rgba(17,24,39,0.25);">
+      <div class="detail-panel">${html}</div>
+    </div>`;
+  $('#modalBackdrop').addEventListener('click', e => {
+    if (e.target.id === 'modalBackdrop') closeModal();
+  });
+}
+
+/* ============================================================
+   Routing
+   ============================================================ */
+function navigate(route) {
+  state.route = route;
+  $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.route === route));
+  renderRoute();
+}
+$$('.nav-item').forEach(n => n.addEventListener('click', () => navigate(n.dataset.route)));
+
+/* ============================================================
+   Renderers — Admin
+   ============================================================ */
+function renderRoute() {
+  const root = $('#screenContainer');
+  switch (state.route) {
+    case 'dashboard':  root.innerHTML = renderDashboard(); break;
+    case 'deliveries': root.innerHTML = renderDeliveries(); bindDeliveriesPage(); break;
+    case 'workflow':   root.innerHTML = renderWorkflow(); bindWorkflow(); break;
+    case 'customers':  root.innerHTML = renderCustomers(); bindCustomers(); break;
+    case 'invoices':   root.innerHTML = renderInvoices(); bindInvoices(); break;
+    case 'inventory':  root.innerHTML = renderInventory(); break;
+    case 'settings':   root.innerHTML = renderSettings(); bindSettings(); break;
+  }
+  $('#workflowBadge').textContent = pendingApprovals();
+  $('#workflowBadge').style.display = pendingApprovals() ? 'inline-flex' : 'none';
+}
+
+/* -- Dashboard -------------------------------------------------- */
+function renderDashboard() {
+  const today = data.deliveries.filter(d => d.date === '2026-05-01');
+  const pending = data.deliveries.filter(d => d.status === 'scheduled' || d.status === 'in_transit').length;
+  const completedThisWeek = data.deliveries.filter(d => d.status === 'completed').length;
+  const pendingInv = pendingInvoices().length;
+  const pendingInvty = pendingInventory().length;
+
+  const upcoming = data.deliveries
+    .filter(d => d.status !== 'completed')
+    .sort((a,b) => a.date.localeCompare(b.date))
+    .slice(0, 5);
+
+  return `
+    <div class="page-header">
+      <div>
+        <h1>Good morning, Andrew</h1>
+        <div class="subtitle">Here's what's happening on the farm today.</div>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-secondary" onclick="navigate('deliveries')">View all deliveries</button>
+        <button class="btn btn-primary" onclick="openCreateDelivery()">+ New delivery</button>
+      </div>
+    </div>
+
+    ${pendingApprovals() > 0 ? `
+      <div class="welcome-banner">
+        <div class="text">
+          <strong>${pendingApprovals()} approvals waiting</strong>
+          <span style="color: var(--text-secondary);"> · Review pending invoices and inventory updates in the Workflow tab.</span>
+        </div>
+        <button class="btn btn-blue" onclick="navigate('workflow')">Review</button>
+      </div>
+    ` : ''}
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Deliveries today</div>
+        <div class="stat-value">${today.length}</div>
+        <div class="stat-trend up">↑ 12% vs last week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">In flight</div>
+        <div class="stat-value">${pending}</div>
+        <div class="stat-trend">${data.deliveries.filter(d => d.status === 'in_transit').length} in transit, ${data.deliveries.filter(d => d.status === 'scheduled').length} scheduled</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending invoices</div>
+        <div class="stat-value">${pendingInv}</div>
+        <div class="stat-trend">awaiting your approval</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending inventory</div>
+        <div class="stat-value">${pendingInvty}</div>
+        <div class="stat-trend">awaiting your approval</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="card-title">Upcoming deliveries</div>
+          <button class="btn btn-text" onclick="navigate('deliveries')">See all →</button>
+        </div>
+        <table class="data">
+          <thead>
+            <tr><th>Delivery</th><th>Customer</th><th>Driver</th><th>Date</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody>
+            ${upcoming.map(d => `
+              <tr onclick="openDeliveryDetail('${d.id}')">
+                <td class="row-strong">${d.id}</td>
+                <td>${getCustomer(d.customerId).name}</td>
+                <td>${getDriver(d.driverId).name}</td>
+                <td>${fmt.shortDate(d.date)}</td>
+                <td>${statusPill(d.status)}</td>
+                <td style="text-align:right; color:var(--text-secondary);">›</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card stack">
+        <div class="card-title">Recent activity</div>
+        <div class="timeline">
+          <div class="step done">
+            <div class="step-dot">✓</div>
+            <div>
+              <div class="step-label">D-1040 delivered</div>
+              <div class="step-meta">Casey Morgan · Plum Pantry · Apr 30, 11:24 AM</div>
+            </div>
+          </div>
+          <div class="step done">
+            <div class="step-dot">✓</div>
+            <div>
+              <div class="step-label">Invoice INV-2049 approved</div>
+              <div class="step-meta">Andrew · Apr 30, 12:02 PM</div>
+            </div>
+          </div>
+          <div class="step done">
+            <div class="step-dot">✓</div>
+            <div>
+              <div class="step-label">Inventory deducted (D-1040)</div>
+              <div class="step-meta">Vistatrac sync · Apr 30, 12:08 PM</div>
+            </div>
+          </div>
+          <div class="step active">
+            <div class="step-dot">•</div>
+            <div>
+              <div class="step-label">D-1041 in transit</div>
+              <div class="step-meta">Casey Morgan · Bramble &amp; Vine · today</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* -- Deliveries ------------------------------------------------ */
+let deliveriesTab = 'pending';
+function renderDeliveries() {
+  const list = data.deliveries
+    .filter(d => deliveriesTab === 'pending' ? d.status !== 'completed' : d.status === 'completed')
+    .sort((a,b) => a.date.localeCompare(b.date));
+  return `
+    <div class="page-header">
+      <div>
+        <h1>Deliveries</h1>
+        <div class="subtitle">Track every delivery from scheduled through completed.</div>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-primary" onclick="openCreateDelivery()">+ New delivery</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <div class="tabs">
+          <div class="tab ${deliveriesTab==='pending'?'active':''}" data-deliv-tab="pending">Pending (${data.deliveries.filter(d => d.status!=='completed').length})</div>
+          <div class="tab ${deliveriesTab==='completed'?'active':''}" data-deliv-tab="completed">Completed (${data.deliveries.filter(d => d.status==='completed').length})</div>
+        </div>
+        <div class="search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input class="input" placeholder="Search deliveries…">
+        </div>
+      </div>
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Delivery</th>
+            <th>Customer</th>
+            <th>Driver</th>
+            <th>Date</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.length === 0 ? `<tr><td colspan="8"><div class="empty"><div class="empty-icon">▤</div>No deliveries here yet</div></td></tr>` : list.map(d => `
+            <tr onclick="openDeliveryDetail('${d.id}')">
+              <td class="row-strong">${d.id}</td>
+              <td>${getCustomer(d.customerId).name}</td>
+              <td><span class="row-tight"><span class="avatar" style="width:24px;height:24px;font-size:10px;">${getDriver(d.driverId).initials}</span>${getDriver(d.driverId).name}</span></td>
+              <td>${fmt.shortDate(d.date)} <span class="caption">· ${fmt.weekday(d.date)}</span></td>
+              <td>${d.items.length} item${d.items.length===1?'':'s'}</td>
+              <td>${fmt.money(deliveryTotal(d))}</td>
+              <td>${statusPill(d.status)}${d.invoice && d.invoice.status==='pending' ? ' '+statusPill('pending') : ''}</td>
+              <td style="text-align:right; color:var(--text-secondary);">›</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+function bindDeliveriesPage() {
+  $$('[data-deliv-tab]').forEach(t => t.addEventListener('click', () => {
+    deliveriesTab = t.dataset.delivTab;
+    renderRoute();
+  }));
+}
+
+/* -- Delivery detail (panel) ----------------------------------- */
+function openDeliveryDetail(id) {
+  const d = data.deliveries.find(x => x.id === id);
+  if (!d) return;
+  state.selectedDeliveryId = id;
+  const c = getCustomer(d.customerId);
+  const dr = getDriver(d.driverId);
+
+  const lineItems = d.items.map(li => {
+    const it = getItem(li.itemId);
+    return `<div class="li"><div><div class="name">${it.name}</div><div class="meta">SKU ${it.sku}</div></div><div style="text-align:right;"><div>${li.qty} ${it.unit}</div><div class="meta">${fmt.money(it.price)} / ${it.unit}</div></div></div>`;
+  }).join('');
+
+  const subtotal = deliverySubtotal(d);
+  const total = deliveryTotal(d);
+
+  const stages = [
+    { key: 'scheduled', label: 'Scheduled', meta: `Created ${fmt.shortDate(d.date)}` },
+    { key: 'in_transit', label: 'In transit', meta: dr.name },
+    { key: 'completed',  label: 'Delivered',  meta: d.completedAt ? fmt.time(d.completedAt) : '' },
+    { key: 'invoice',    label: 'Invoice in QuickBooks', meta: d.invoice ? `${d.invoice.id} · ${d.invoice.status}` : 'pending' },
+    { key: 'inventory',  label: 'Inventory in Vistatrac', meta: d.inventory ? d.inventory.status : 'pending' },
+  ];
+  const stageOrder = ['scheduled','in_transit','completed'];
+  const currentStageIdx = stageOrder.indexOf(d.status);
+
+  openPanel(`
+    <div class="detail-header">
+      <div>
+        <div class="caption">${d.id}</div>
+        <h2>${c.name}</h2>
+        <div class="caption">${c.address}</div>
+      </div>
+      <span class="icon-btn" onclick="closeModal()">✕</span>
+    </div>
+    <div class="detail-body stack">
+      <div class="row-tight">${statusPill(d.status)}${d.invoice ? statusPill(d.invoice.status === 'pending' ? 'pending' : 'approved') : ''}</div>
+
+      <div class="card-tight card">
+        <dl class="kv">
+          <dt>Driver</dt><dd>${dr.name}</dd>
+          <dt>Delivery date</dt><dd>${fmt.date(d.date)}</dd>
+          <dt>Customer contact</dt><dd>${c.contactName} · ${c.phone}</dd>
+          ${d.notes ? `<dt>Notes</dt><dd>${d.notes}</dd>` : ''}
+        </dl>
+      </div>
+
+      <div>
+        <div class="card-title" style="margin-bottom:8px;">Items</div>
+        <div class="item-list">${lineItems}</div>
+        <div style="display:flex; flex-direction:column; gap:4px; margin-top:12px; font-size:14px;">
+          <div style="display:flex; justify-content:space-between; color:var(--text-secondary);">
+            <span>Subtotal</span><span>${fmt.money(subtotal)}</span>
+          </div>
+          ${d.discount > 0 ? `<div style="display:flex; justify-content:space-between; color:var(--text-secondary);">
+            <span>Discount</span><span>−${fmt.money(d.discount)}</span>
+          </div>` : ''}
+          <div style="display:flex; justify-content:space-between; font-weight:600; font-size:16px; padding-top:6px; border-top: 1px solid var(--border);">
+            <span>Total</span><span>${fmt.money(total)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-title" style="margin-bottom:8px;">Status timeline</div>
+        <div class="timeline">
+          ${stages.map((s, i) => {
+            let cls = '';
+            if (s.key === 'invoice') cls = (d.invoice && d.invoice.status === 'approved') ? 'done' : (d.invoice ? 'active' : '');
+            else if (s.key === 'inventory') cls = (d.inventory && d.inventory.status === 'approved') ? 'done' : (d.inventory ? 'active' : '');
+            else if (i < currentStageIdx) cls = 'done';
+            else if (i === currentStageIdx) cls = 'active';
+            const dotChar = cls === 'done' ? '✓' : (cls === 'active' ? '•' : '');
+            return `<div class="step ${cls}">
+              <div class="step-dot">${dotChar}</div>
+              <div>
+                <div class="step-label">${s.label}</div>
+                <div class="step-meta">${s.meta}</div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="detail-footer">
+      ${d.status !== 'completed' ? `<button class="btn btn-secondary" onclick="markDeliveryInTransit('${d.id}')">Mark in transit</button>` : ''}
+      ${d.status !== 'completed' ? `<button class="btn btn-primary" onclick="markDeliveryCompleted('${d.id}')">Mark completed (driver)</button>` : ''}
+      ${d.status === 'completed' && d.invoice && d.invoice.status === 'pending' ? `<button class="btn btn-blue" onclick="approveInvoiceForDelivery('${d.id}')">Approve invoice in QuickBooks</button>` : ''}
+    </div>
+  `);
+}
+
+function markDeliveryInTransit(id) {
+  const d = data.deliveries.find(x => x.id === id);
+  d.status = 'in_transit';
+  closeModal();
+  renderRoute();
+  toast(`${id} marked in transit.`);
+}
+function markDeliveryCompleted(id) {
+  const d = data.deliveries.find(x => x.id === id);
+  d.status = 'completed';
+  d.completedAt = new Date().toISOString();
+  d.invoice = { status: 'pending', id: 'INV-' + Math.floor(2050 + Math.random()*99) + '-DRAFT' };
+  d.inventory = { status: 'pending' };
+  closeModal();
+  renderRoute();
+  toast(`${id} delivered. Invoice draft created in QuickBooks.`, {
+    kind: 'success',
+    action: { label: 'Review', onClick: () => navigate('workflow') }
+  });
+}
+
+/* -- Create delivery modal ------------------------------------- */
+let newDelivery = null;
+function openCreateDelivery() {
+  newDelivery = {
+    customerId: data.customers[0].id,
+    driverId: data.drivers[0].id,
+    date: '2026-05-03',
+    items: [{ itemId: data.items[0].id, qty: 1 }],
+    discount: 0,
+    notes: '',
+  };
+  renderCreateDeliveryModal();
+}
+function renderCreateDeliveryModal() {
+  const sub = newDelivery.items.reduce((s, li) => s + (getItem(li.itemId).price * li.qty), 0);
+  const total = Math.max(0, sub - (newDelivery.discount || 0));
+  openModal(`
+    <div class="modal-header">
+      <h2>New delivery</h2>
+      <span class="icon-btn" onclick="closeModal()">✕</span>
+    </div>
+    <div class="modal-body stack">
+      <div class="form-grid">
+        <div class="field">
+          <label>Customer</label>
+          <select class="select" onchange="newDelivery.customerId=this.value; renderCreateDeliveryModal();">
+            ${data.customers.map(c => `<option value="${c.id}" ${c.id===newDelivery.customerId?'selected':''}>${c.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label>Driver</label>
+          <select class="select" onchange="newDelivery.driverId=this.value; renderCreateDeliveryModal();">
+            ${data.drivers.map(d => `<option value="${d.id}" ${d.id===newDelivery.driverId?'selected':''}>${d.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label>Delivery date</label>
+          <input type="date" class="input" value="${newDelivery.date}" onchange="newDelivery.date=this.value;">
+        </div>
+        <div class="field">
+          <label>Discount ($)</label>
+          <input type="number" min="0" step="0.01" class="input" value="${newDelivery.discount}" oninput="newDelivery.discount=parseFloat(this.value)||0; renderCreateDeliveryModal();">
+        </div>
+
+        <div class="field full">
+          <label>Items</label>
+          <div id="itemsList">
+            ${newDelivery.items.map((li, i) => `
+              <div class="item-row">
+                <select class="select" onchange="newDelivery.items[${i}].itemId=this.value; renderCreateDeliveryModal();">
+                  ${data.items.map(it => `<option value="${it.id}" ${it.id===li.itemId?'selected':''}>${it.name} — ${fmt.money(it.price)}/${it.unit}</option>`).join('')}
+                </select>
+                <input type="number" min="1" step="1" class="input" value="${li.qty}" oninput="newDelivery.items[${i}].qty=parseInt(this.value)||0; renderCreateDeliveryModal();">
+                <div style="text-align:right; padding: 8px 0; color: var(--text-secondary); font-size: 13px;">${fmt.money(getItem(li.itemId).price * li.qty)}</div>
+                <button class="icon-btn" onclick="newDelivery.items.splice(${i},1); renderCreateDeliveryModal();" ${newDelivery.items.length === 1 ? 'disabled' : ''}>✕</button>
+              </div>
+            `).join('')}
+          </div>
+          <button class="btn btn-text" style="margin-top:8px;" onclick="newDelivery.items.push({itemId:'${data.items[0].id}',qty:1}); renderCreateDeliveryModal();">+ Add item</button>
+        </div>
+
+        <div class="field full">
+          <label>Notes (optional)</label>
+          <textarea class="textarea" oninput="newDelivery.notes=this.value;" placeholder="Loading dock instructions, gate code, etc.">${newDelivery.notes}</textarea>
+        </div>
+      </div>
+
+      <div class="card-tight card" style="background: var(--bg);">
+        <div style="display:flex; justify-content:space-between; color:var(--text-secondary);">
+          <span>Subtotal (auto from price sheet)</span><span>${fmt.money(sub)}</span>
+        </div>
+        ${newDelivery.discount > 0 ? `<div style="display:flex; justify-content:space-between; color:var(--text-secondary); margin-top:4px;"><span>Discount</span><span>−${fmt.money(newDelivery.discount)}</span></div>` : ''}
+        <div style="display:flex; justify-content:space-between; margin-top:8px; font-weight:600; font-size:16px;">
+          <span>Total</span><span>${fmt.money(total)}</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmCreateDelivery()">Create delivery</button>
+    </div>
+  `, { large: true });
+}
+function confirmCreateDelivery() {
+  const newId = 'D-' + (1045 + data.deliveries.filter(d => d.id.startsWith('D-104')).length);
+  data.deliveries.unshift({
+    id: newId,
+    customerId: newDelivery.customerId,
+    driverId: newDelivery.driverId,
+    date: newDelivery.date,
+    status: 'scheduled',
+    discount: newDelivery.discount || 0,
+    items: newDelivery.items.filter(li => li.qty > 0),
+    notes: newDelivery.notes,
+  });
+  closeModal();
+  navigate('deliveries');
+  toast(`${newId} created and assigned to ${getDriver(newDelivery.driverId).name}.`, { kind: 'success' });
+}
+
+/* -- Workflow -------------------------------------------------- */
+function renderWorkflow() {
+  const invs = pendingInvoices();
+  const invts = pendingInventory();
+  return `
+    <div class="page-header">
+      <div>
+        <h1>Workflow</h1>
+        <div class="subtitle">Approve auto-generated invoices and inventory updates after each delivery.</div>
+      </div>
+    </div>
+
+    <div class="workflow-section">
+      <div class="section-title-row">
+        <h3>Invoice approvals (QuickBooks)</h3>
+        <span class="caption">${invs.length} pending</span>
+      </div>
+      ${invs.length === 0 ? `<div class="card empty">All invoices approved.</div>` : invs.map(d => `
+        <div class="flow-card">
+          <div class="flow-icon invoice">$</div>
+          <div class="flow-text">
+            <div class="title">${d.invoice.id} · ${getCustomer(d.customerId).name}</div>
+            <div class="sub">${d.id} · ${d.items.length} items · ${fmt.money(deliveryTotal(d))} · created from price sheet</div>
+          </div>
+          <div class="flow-actions">
+            <button class="btn btn-secondary" onclick="openDeliveryDetail('${d.id}')">View</button>
+            <button class="btn btn-blue" onclick="approveInvoiceForDelivery('${d.id}')">Open in QuickBooks</button>
+            <button class="btn btn-primary" onclick="approveInvoiceQuick('${d.id}')">Approve</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="workflow-section">
+      <div class="section-title-row">
+        <h3>Inventory deductions (Vistatrac)</h3>
+        <span class="caption">${invts.length} pending</span>
+      </div>
+      ${invts.length === 0 ? `<div class="card empty">All inventory deductions applied.</div>` : invts.map(d => `
+        <div class="flow-card">
+          <div class="flow-icon inventory">▦</div>
+          <div class="flow-text">
+            <div class="title">Reduce inventory · ${d.id}</div>
+            <div class="sub">${d.items.map(li => `${li.qty} ${getItem(li.itemId).unit} ${getItem(li.itemId).name} <span class="caption">(${getItem(li.itemId).sku})</span>`).join(' · ')}</div>
+          </div>
+          <div class="flow-actions">
+            <button class="btn btn-secondary" onclick="openDeliveryDetail('${d.id}')">View</button>
+            <button class="btn btn-blue" onclick="approveInventoryForDelivery('${d.id}')">Open in Vistatrac</button>
+            <button class="btn btn-primary" onclick="approveInventoryQuick('${d.id}')">Approve</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="workflow-section">
+      <div class="section-title-row">
+        <h3>How this works</h3>
+      </div>
+      <div class="card stack">
+        <div class="timeline">
+          <div class="step done"><div class="step-dot">1</div><div><div class="step-label">Driver completes delivery in mobile app</div><div class="step-meta">Confirms items, quantities, photo, optional notes</div></div></div>
+          <div class="step done"><div class="step-dot">2</div><div><div class="step-label">FarmOps drafts an invoice in QuickBooks</div><div class="step-meta">Uses items × quantities × current price sheet</div></div></div>
+          <div class="step done"><div class="step-dot">3</div><div><div class="step-label">FarmOps drafts inventory deduction in Vistatrac</div><div class="step-meta">Uses your SKU mapping</div></div></div>
+          <div class="step active"><div class="step-dot">4</div><div><div class="step-label">You approve both</div><div class="step-meta">A human review before anything is finalized</div></div></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function bindWorkflow() {}
+
+function approveInvoiceQuick(id) {
+  const d = data.deliveries.find(x => x.id === id);
+  d.invoice.status = 'approved';
+  d.invoice.id = d.invoice.id.replace('-DRAFT', '');
+  renderRoute();
+  toast(`Invoice ${d.invoice.id} approved in QuickBooks.`, { kind: 'success' });
+}
+function approveInvoiceForDelivery(id) {
+  toast('Opening QuickBooks…', { duration: 1200 });
+  setTimeout(() => approveInvoiceQuick(id), 700);
+  closeModal();
+}
+function approveInventoryQuick(id) {
+  const d = data.deliveries.find(x => x.id === id);
+  d.inventory.status = 'approved';
+  renderRoute();
+  toast(`Inventory deducted in Vistatrac for ${id}.`, { kind: 'success' });
+}
+function approveInventoryForDelivery(id) {
+  toast('Opening Vistatrac…', { duration: 1200 });
+  setTimeout(() => approveInventoryQuick(id), 700);
+  closeModal();
+}
+
+/* -- Customers ------------------------------------------------- */
+function renderCustomers() {
+  return `
+    <div class="page-header">
+      <div>
+        <h1>Customers</h1>
+        <div class="subtitle">Manage who you deliver to and how to reach them.</div>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-secondary" id="importCustomersBtn">Import CSV</button>
+        <button class="btn btn-primary" id="newCustomerBtn">+ New customer</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <div class="card-title">${data.customers.length} customers</div>
+        <div class="search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input class="input" placeholder="Search…">
+        </div>
+      </div>
+      <table class="data">
+        <thead><tr><th>Name</th><th>Address</th><th>Contact</th><th>Phone</th><th>Email</th></tr></thead>
+        <tbody>
+          ${data.customers.map(c => `
+            <tr>
+              <td class="row-strong">${c.name}</td>
+              <td>${c.address}</td>
+              <td>${c.contactName}</td>
+              <td>${c.phone}</td>
+              <td>${c.email}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+function bindCustomers() {
+  $('#newCustomerBtn').addEventListener('click', openCreateCustomer);
+  $('#importCustomersBtn').addEventListener('click', () => toast('CSV import — flow stubbed for prototype.'));
+}
+
+let newCustomer = null;
+function openCreateCustomer() {
+  newCustomer = { name:'', address:'', contactName:'', phone:'', email:'' };
+  renderNewCustomerModal();
+}
+function renderNewCustomerModal() {
+  openModal(`
+    <div class="modal-header"><h2>New customer</h2><span class="icon-btn" onclick="closeModal()">✕</span></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field full"><label>Name</label><input class="input" id="ncName" value="${newCustomer.name}" placeholder="Bramble &amp; Vine Bistro"></div>
+        <div class="field full"><label>Address</label><input class="input" id="ncAddr" value="${newCustomer.address}" placeholder="Street, City, State"></div>
+        <div class="field"><label>Contact name</label><input class="input" id="ncContact" value="${newCustomer.contactName}" placeholder="Maya Patel"></div>
+        <div class="field"><label>Contact phone</label><input class="input" id="ncPhone" value="${newCustomer.phone}" placeholder="(555) 555-5555"></div>
+        <div class="field full"><label>Contact email</label><input class="input" id="ncEmail" value="${newCustomer.email}" placeholder="orders@example.com"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmNewCustomer()">Save</button>
+    </div>
+  `);
+}
+function confirmNewCustomer() {
+  const name = $('#ncName').value.trim();
+  if (!name) { toast('Customer needs a name.'); return; }
+  data.customers.push({
+    id: 'c' + (data.customers.length + 1),
+    name,
+    address: $('#ncAddr').value,
+    contactName: $('#ncContact').value,
+    phone: $('#ncPhone').value,
+    email: $('#ncEmail').value,
+  });
+  closeModal();
+  renderRoute();
+  toast(`Added customer "${name}".`, { kind: 'success' });
+}
+
+/* -- Invoices (price sheet + invoices) ------------------------- */
+function renderInvoices() {
+  const invs = pendingInvoices();
+  const allInvoices = data.deliveries
+    .filter(d => d.invoice)
+    .sort((a,b) => (a.completedAt || '').localeCompare(b.completedAt || ''))
+    .reverse();
+  return `
+    <div class="page-header">
+      <div>
+        <h1>Invoices</h1>
+        <div class="subtitle">Price sheet pulls into every delivery automatically. Approve drafts before they finalize in QuickBooks.</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="card-title">Recent invoices</div>
+          <span class="caption">${invs.length} pending</span>
+        </div>
+        <table class="data">
+          <thead><tr><th>Invoice</th><th>Customer</th><th>Delivery</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            ${allInvoices.map(d => `
+              <tr onclick="openDeliveryDetail('${d.id}')">
+                <td class="row-strong">${d.invoice.id}</td>
+                <td>${getCustomer(d.customerId).name}</td>
+                <td>${d.id}</td>
+                <td>${fmt.money(deliveryTotal(d))}</td>
+                <td>${statusPill(d.invoice.status === 'pending' ? 'pending' : 'approved')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="card-title">Price sheet</div>
+          <button class="btn btn-text" id="editPriceSheet">Edit</button>
+        </div>
+        <table class="data">
+          <thead><tr><th>Item</th><th>Unit</th><th>Price</th></tr></thead>
+          <tbody>
+            ${data.items.map(it => `
+              <tr>
+                <td class="row-strong">${it.name}</td>
+                <td>${it.unit}</td>
+                <td>${fmt.money(it.price)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+function bindInvoices() {
+  $('#editPriceSheet').addEventListener('click', () => toast('Price sheet edit — flow stubbed for prototype.'));
+}
+
+/* -- Inventory (SKU mapping + pending) -------------------------- */
+function renderInventory() {
+  const invts = pendingInventory();
+  return `
+    <div class="page-header">
+      <div>
+        <h1>Inventory</h1>
+        <div class="subtitle">SKU mapping connects FarmOps items to Vistatrac. Approve deductions before they apply.</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="table-wrap">
+        <div class="table-toolbar"><div class="card-title">Pending deductions</div><span class="caption">${invts.length} waiting</span></div>
+        ${invts.length === 0 ? `<div class="empty"><div class="empty-icon">▦</div>No inventory deductions waiting.</div>` : `
+        <table class="data">
+          <thead><tr><th>Delivery</th><th>SKUs affected</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            ${invts.map(d => `
+              <tr onclick="openDeliveryDetail('${d.id}')">
+                <td class="row-strong">${d.id}</td>
+                <td>${d.items.map(li => getItem(li.itemId).sku).join(', ')}</td>
+                <td>${statusPill('pending')}</td>
+                <td style="text-align:right;"><button class="btn btn-primary" onclick="event.stopPropagation(); approveInventoryQuick('${d.id}')">Approve</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>`}
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar"><div class="card-title">SKU mapping (FarmOps → Vistatrac)</div></div>
+        <table class="data">
+          <thead><tr><th>Item</th><th>Vistatrac SKU</th></tr></thead>
+          <tbody>
+            ${data.items.map(it => `<tr><td>${it.name}</td><td><code style="font-size:12px;">${it.sku}</code></td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* -- Settings -------------------------------------------------- */
+let settingsTab = 'team';
+function renderSettings() {
+  return `
+    <div class="page-header">
+      <div>
+        <h1>Settings</h1>
+        <div class="subtitle">Team, integrations, and onboarding.</div>
+      </div>
+    </div>
+    <div class="settings-tabs">
+      <div class="settings-tab ${settingsTab==='team'?'active':''}" data-st-tab="team">Team &amp; permissions</div>
+      <div class="settings-tab ${settingsTab==='integrations'?'active':''}" data-st-tab="integrations">Integrations</div>
+      <div class="settings-tab ${settingsTab==='onboarding'?'active':''}" data-st-tab="onboarding">Onboarding</div>
+    </div>
+    ${settingsTab === 'team' ? renderSettingsTeam() : ''}
+    ${settingsTab === 'integrations' ? renderSettingsIntegrations() : ''}
+    ${settingsTab === 'onboarding' ? renderSettingsOnboarding() : ''}
+  `;
+}
+function renderSettingsTeam() {
+  const all = [...data.admins, ...data.drivers];
+  return `
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <div class="card-title">Team members</div>
+        <button class="btn btn-primary" id="addTeamMemberBtn">+ Add member</button>
+      </div>
+      <table class="data">
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Permissions</th></tr></thead>
+        <tbody>
+          ${all.map(p => `
+            <tr>
+              <td class="row-strong"><span class="row-tight"><span class="avatar">${p.initials}</span>${p.name}</span></td>
+              <td>${p.email}</td>
+              <td><span class="pill ${p.role==='Admin'?'pill-blue':'pill-grey'}">${p.role}</span></td>
+              <td class="caption">${p.role === 'Admin' ? 'Full access · approve workflows' : 'Driver app · complete deliveries'}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+function renderSettingsIntegrations() {
+  return `
+    <div class="stack">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">QuickBooks Online</div>
+            <div class="caption">Drafts invoices when a delivery is completed. Approval still happens here in FarmOps.</div>
+          </div>
+          <span class="pill pill-green"><span class="dot"></span>Connected</span>
+        </div>
+        <div class="row" style="gap: 24px;">
+          <div><div class="caption">Account</div><div>Left Bower Farms</div></div>
+          <div><div class="caption">Last sync</div><div>2 min ago</div></div>
+          <div style="margin-left:auto;"><button class="btn btn-secondary">Disconnect</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Vistatrac</div>
+            <div class="caption">Pulls inventory and applies deductions by SKU after deliveries are approved.</div>
+          </div>
+          <span class="pill pill-green"><span class="dot"></span>Connected</span>
+        </div>
+        <div class="row" style="gap: 24px;">
+          <div><div class="caption">Warehouse</div><div>Bay Area Cold Storage</div></div>
+          <div><div class="caption">SKUs mapped</div><div>${data.items.length}/${data.items.length}</div></div>
+          <div style="margin-left:auto;"><button class="btn btn-secondary">Disconnect</button></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function renderSettingsOnboarding() {
+  return `
+    <div class="stack">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">Get FarmOps running in 3 steps</div>
+        <div class="timeline">
+          <div class="step done"><div class="step-dot">✓</div><div><div class="step-label">Import customers</div><div class="step-meta">${data.customers.length} customers imported</div></div></div>
+          <div class="step done"><div class="step-dot">✓</div><div><div class="step-label">Create price sheet</div><div class="step-meta">${data.items.length} items priced</div></div></div>
+          <div class="step done"><div class="step-dot">✓</div><div><div class="step-label">Create inventory with SKU</div><div class="step-meta">SKU mapping complete</div></div></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function bindSettings() {
+  $$('[data-st-tab]').forEach(t => t.addEventListener('click', () => {
+    settingsTab = t.dataset.stTab;
+    renderRoute();
+  }));
+  const add = $('#addTeamMemberBtn');
+  if (add) add.addEventListener('click', () => toast('Add member — flow stubbed for prototype.'));
+}
+
+/* ============================================================
+   Driver app rendering
+   ============================================================ */
+function renderDriver() {
+  const root = $('#driverScreen');
+  if (state.driverScreen === 'login')   root.innerHTML = renderDriverLogin();
+  if (state.driverScreen === 'queue')   root.innerHTML = renderDriverQueue();
+  if (state.driverScreen === 'detail')  root.innerHTML = renderDriverDetail();
+  if (state.driverScreen === 'success') root.innerHTML = renderDriverSuccess();
+}
+
+function renderDriverLogin() {
+  return `
+    <div class="driver-content center" style="gap: 20px;">
+      <div style="width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(135deg, var(--primary), var(--cta)); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px;">FO</div>
+      <div>
+        <h2 style="font-size:22px;">Welcome back</h2>
+        <div class="caption" style="margin-top:4px;">Sign in to your FarmOps driver account</div>
+      </div>
+      <div style="width: 100%; display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
+        <div class="field"><label>Email</label><input class="input" value="casey@farmops.app"></div>
+        <div class="field"><label>Password</label><input class="input" type="password" value="••••••••"></div>
+        <button class="btn btn-primary btn-large btn-block" onclick="state.driverScreen='queue'; renderDriver();">Sign in</button>
+        <button class="btn btn-text" onclick="toast('Magic link sent to casey@farmops.app');">Email me a magic link</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderDriverQueue() {
+  const me = data.drivers.find(d => d.id === data.currentDriverId);
+  const my = data.deliveries
+    .filter(d => d.driverId === me.id && d.status !== 'completed')
+    .sort((a,b) => a.date.localeCompare(b.date));
+  const completed = data.deliveries
+    .filter(d => d.driverId === me.id && d.status === 'completed')
+    .sort((a,b) => (b.completedAt||'').localeCompare(a.completedAt||''))
+    .slice(0, 3);
+
+  return `
+    <div class="driver-header">
+      <div>
+        <div class="caption">Hi, ${me.name.split(' ')[0]}</div>
+        <div class="title">Today's deliveries</div>
+      </div>
+      <div class="avatar">${me.initials}</div>
+    </div>
+    <div class="driver-content">
+      <div class="caption" style="margin-top: 4px;">${my.length} stops · sorted by delivery date</div>
+      ${my.map(d => {
+        const c = getCustomer(d.customerId);
+        return `
+        <div class="driver-card" onclick="startDriverDelivery('${d.id}')">
+          <div class="top">
+            <div>
+              <div class="customer">${c.name}</div>
+              <div class="addr">${c.address}</div>
+            </div>
+            ${statusPill(d.status)}
+          </div>
+          <div class="meta-row">
+            <span>📦 ${d.items.length} items</span>
+            <span>📅 ${fmt.shortDate(d.date)}</span>
+            <span>· ${d.id}</span>
+          </div>
+        </div>`;
+      }).join('')}
+
+      ${completed.length ? `<div class="caption" style="margin-top: 12px;">Recently delivered</div>` : ''}
+      ${completed.map(d => {
+        const c = getCustomer(d.customerId);
+        return `
+        <div class="driver-card" style="opacity: 0.7;">
+          <div class="top">
+            <div>
+              <div class="customer">${c.name}</div>
+              <div class="addr">${c.address}</div>
+            </div>
+            ${statusPill('completed')}
+          </div>
+          <div class="meta-row">
+            <span>${d.id}</span>
+            <span>${fmt.shortDate(d.date)}</span>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="driver-footer">
+      <button class="btn btn-secondary btn-block" onclick="state.driverScreen='login'; renderDriver();">Sign out</button>
+    </div>
+  `;
+}
+
+function startDriverDelivery(id) {
+  state.driverDeliveryId = id;
+  state.driverScreen = 'detail';
+  const d = data.deliveries.find(x => x.id === id);
+  state.driverChecklist = {
+    items: Object.fromEntries(d.items.map((li, i) => [i, { confirmed: false, qty: li.qty }])),
+    photo: false,
+    notes: '',
+  };
+  renderDriver();
+}
+
+function renderDriverDetail() {
+  const d = data.deliveries.find(x => x.id === state.driverDeliveryId);
+  const c = getCustomer(d.customerId);
+  const cl = state.driverChecklist;
+  const itemsConfirmed = Object.values(cl.items).every(i => i.confirmed);
+  const allDone = itemsConfirmed && cl.photo;
+
+  return `
+    <div class="driver-header">
+      <button class="icon-btn" onclick="state.driverScreen='queue'; renderDriver();">←</button>
+      <div style="flex:1; text-align:center;">
+        <div class="caption">${d.id}</div>
+        <div class="title" style="font-size:15px;">${c.name}</div>
+      </div>
+      <div style="width:32px;"></div>
+    </div>
+    <div class="driver-content">
+      <div class="card-tight card" style="padding: 12px;">
+        <div style="font-weight:500; font-size:14px;">${c.address}</div>
+        <div class="caption" style="margin-top:4px;">${c.contactName} · ${c.phone}</div>
+        ${d.notes ? `<div style="margin-top:8px; padding: 8px 10px; background: var(--warning-light); color: #92400E; border-radius: 6px; font-size:12px;">📝 ${d.notes}</div>` : ''}
+      </div>
+
+      <div class="caption" style="margin-top: 4px; font-weight: 500;">Confirm items &amp; quantities</div>
+      <div class="checklist">
+        ${d.items.map((li, i) => {
+          const it = getItem(li.itemId);
+          const ic = cl.items[i];
+          return `
+          <div class="check-item ${ic.confirmed ? 'checked' : ''}" onclick="toggleItem(${i})">
+            <div class="left">
+              <div class="checkbox-circle">${ic.confirmed ? '✓' : ''}</div>
+              <div>
+                <div style="font-weight:500; font-size:14px;">${it.name}</div>
+                <div class="caption">SKU ${it.sku}</div>
+              </div>
+            </div>
+            <div class="qty-stepper" onclick="event.stopPropagation();">
+              <button onclick="adjustQty(${i}, -1)">−</button>
+              <span class="qty-value">${ic.qty}</span>
+              <button onclick="adjustQty(${i}, 1)">+</button>
+              <span class="caption" style="margin-left:4px;">${it.unit}</span>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="caption" style="margin-top: 8px; font-weight: 500;">Proof of delivery</div>
+      <div class="photo-cell ${cl.photo ? 'has-photo' : ''}" onclick="state.driverChecklist.photo = !state.driverChecklist.photo; renderDriver();">
+        ${cl.photo ? '📷 Photo captured · tap to retake' : '📷 Tap to take photo'}
+      </div>
+
+      <div class="caption" style="margin-top: 8px; font-weight: 500;">Notes (optional)</div>
+      <textarea class="textarea" placeholder="Anything to flag for the office?" oninput="state.driverChecklist.notes = this.value;">${cl.notes}</textarea>
+    </div>
+    <div class="driver-footer">
+      <button class="btn btn-primary btn-large btn-block" ${!allDone ? 'disabled' : ''} onclick="completeDriverDelivery()">
+        ${allDone ? 'Complete delivery' : itemsConfirmed ? 'Take a photo to continue' : 'Confirm items to continue'}
+      </button>
+    </div>
+  `;
+}
+function toggleItem(i) {
+  state.driverChecklist.items[i].confirmed = !state.driverChecklist.items[i].confirmed;
+  renderDriver();
+}
+function adjustQty(i, dir) {
+  const ic = state.driverChecklist.items[i];
+  ic.qty = Math.max(0, ic.qty + dir);
+  renderDriver();
+}
+
+function completeDriverDelivery() {
+  const d = data.deliveries.find(x => x.id === state.driverDeliveryId);
+  d.status = 'completed';
+  d.completedAt = new Date().toISOString();
+  d.invoice = { status: 'pending', id: 'INV-' + Math.floor(2050 + Math.random()*99) + '-DRAFT' };
+  d.inventory = { status: 'pending' };
+  // sync any quantity changes from driver
+  d.items.forEach((li, i) => { li.qty = state.driverChecklist.items[i].qty; });
+  if (state.driverChecklist.notes) d.notes = (d.notes ? d.notes + ' · ' : '') + state.driverChecklist.notes;
+  state.driverScreen = 'success';
+  renderDriver();
+  // also re-render admin view in case admin tab is open
+  if (state.mode === 'admin') renderRoute();
+}
+
+function renderDriverSuccess() {
+  const d = data.deliveries.find(x => x.id === state.driverDeliveryId);
+  const c = getCustomer(d.customerId);
+  return `
+    <div class="driver-content center" style="gap: 16px;">
+      <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--cta-light); color: var(--cta-hover); display: flex; align-items: center; justify-content: center; font-size: 40px;">✓</div>
+      <h2 style="font-size:22px;">Delivery complete</h2>
+      <div class="caption" style="max-width: 260px;">${c.name} · ${d.id}<br>Invoice draft and inventory deduction sent to admin for approval.</div>
+      <div class="card-tight card" style="width: 100%; text-align: left; background: var(--bg);">
+        <div class="caption">Logged at</div>
+        <div style="font-weight: 500;">${fmt.time(d.completedAt)}</div>
+      </div>
+      <button class="btn btn-primary btn-large btn-block" onclick="state.driverScreen='queue'; renderDriver();">Back to queue</button>
+    </div>
+  `;
+}
+
+/* ============================================================
+   Mode switching
+   ============================================================ */
+$$('#modeSwitch button').forEach(b => b.addEventListener('click', () => {
+  state.mode = b.dataset.mode;
+  $$('#modeSwitch button').forEach(x => x.classList.toggle('active', x === b));
+  $('#adminApp').classList.toggle('hidden', state.mode !== 'admin');
+  $('#driverApp').classList.toggle('hidden', state.mode !== 'driver');
+  if (state.mode === 'driver') renderDriver();
+}));
+
+/* ============================================================
+   Init
+   ============================================================ */
+function init() {
+  // set phone time to current
+  const t = new Date();
+  $('#phoneTime').textContent = t.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit', hour12: false });
+  navigate('dashboard');
+  renderDriver();
+  // small welcome toast on first load
+  setTimeout(() => toast('Welcome to FarmOps — try creating a delivery, then switch to driver mode.', { duration: 5500 }), 600);
+}
+init();
+</script>
+</body>
+</html>
